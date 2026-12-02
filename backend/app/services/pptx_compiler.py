@@ -100,7 +100,7 @@ class PptxCompiler:
             slide_type = s.get("slide_type", "content")
             compiler = _COMPILERS.get(slide_type, _ccs)
             if compiler is _ccs and slide_type not in _COMPILERS:
-                sys.stderr.write(f"Warning: Unknown slide_type '{slide_type}', using content slide compiler as fallback\n")
+                sys.stderr.write(f"Warning: Unknown slide_type '{slide_type}'. Valid types: title, content, chart, table, kpi, comparison, process. Using content slide compiler as fallback\n")
             compiler(prs, s)
         out = io.BytesIO()
         prs.save(out)

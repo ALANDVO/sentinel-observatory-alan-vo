@@ -1,8 +1,15 @@
 # Changelog
 
+## 1.31.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.30.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.30.1 — work-in-progress checkpoint
+- Enhanced unknown slide_type warning message in `backend/app/services/pptx_compiler.py` to list valid slide types (title, content, chart, table, kpi, comparison, process), providing users with actionable diagnostics.
 
 ## 1.29.1 — test hygiene and cleanup
 
@@ -27,16 +34,6 @@ Partial code published for continued development. Known issues: STATUS.md.
 - All 194 backend tests pass; 6 frontend tests pass.
 
 ## 1.25.0 — work-in-progress checkpoint
-
-Partial code published for continued development. Known issues: STATUS.md.
-
-## 1.25.0 — PPTX Compiler CLI enhancement and version synchronization
-
-- Enhanced PPTX Compiler CLI (`python -m backend.app.services.pptx_compiler`) to accept both `template_path` (per acceptance criteria) and `template` (legacy compatibility) keys in input JSON for custom template loading; updated help text to document `template_path`.
-- Fixed version synchronization across all artifacts: VERSION (1.25.0), pyproject.toml, frontend/package.json, frontend/package-lock.json, and portfolio.json now all report 1.25.0; backend/tests/test_version.py passes.
-- All 194 backend tests pass; 6 frontend tests pass.
-
-## 1.24.0 — work-in-progress checkpoint
 
 ---
 

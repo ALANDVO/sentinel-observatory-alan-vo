@@ -114,7 +114,7 @@ import sys
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="PPTX Compiler CLI")
     p.add_argument("--input", required=True, help="JSON file with deck data: {\"title\": str, \"slides\": [...], \"template_path\": str?}")
-    p.add_argument("--output", required=True, help="Output PPTX file path")
+    p.add_argument("--output", default=None, help="Output PPTX file path")
     p.add_argument("--json", action="store_true", help="Output base64-encoded PPTX as JSON to stdout")
     p.add_argument("--version", action="version", version=f"%(prog)s {Path('VERSION').read_text().strip()}", help="Show version and exit")
     args = p.parse_args(argv)
@@ -138,7 +138,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.json:
-        sys.stdout.write(json.dumps({"pptx_base64": base64.b64encode(pptx_bytes).decode("ascii"), "output": args.output}) + "\n")
+        if args.output:
+            sys.stdout.write(json.dumps({"pptx_base64": base64.b64encode(pptx_bytes).decode("ascii"), "output": args.output}) + "\n")
+        else:
+            sys.stdout.write(base64.b64encode(pptx_bytes).decode("ascii") + "\n")
     else:
         try:
             with open(args.output, "wb") as f:

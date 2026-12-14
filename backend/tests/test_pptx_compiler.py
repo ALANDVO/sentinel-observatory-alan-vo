@@ -177,3 +177,36 @@ def test_unknown_slide_type_warnings(compiler: PptxCompiler):
         # Check that a warning was written to stderr
         assert any("Unknown slide_type" in str(call) for call in mock_stderr.write.call_args_list), \
             "Expected warning about unknown slide_type in stderr"
+
+
+def test_cli_json_without_output(monkeypatch, tmp_path):
+    """Test that --json flag works without --output, outputting base64 to stdout."""
+    import json
+    import sys
+    from unittest.mock import patch
+    
+    # Create a test input file
+    input_data = {"title": "TestDeck", "slides": [{"slide_type": "title", "title": "Hello"}]}
+    input_path = tmp_path / "test_input.json"
+    input_path.write_text(json.dumps(input_data))
+    
+    # Capture stdout
+    collected = []
+    with patch('sys.stdout', new_callable=lambda: __import__('io').StringIO()) as mock_stdout:
+        from backend.app.services.pptx_compiler import main
+        
+        # Call main with --json but no --output
+        exit_code = main(['--input', str(input_path), '--json'])
+        
+        # Check exit code is 0
+        assert exit_code == 0, f"Expected exit code 0, got {exit_code}"
+        
+        # Check that stdout was written to
+        output = mock_stdout.getvalue()
+        assert len(output) > 0, "Expected base64 output on stdout"
+        
+        # Check that output is valid base64 (starts with UES or similar)
+        assert output.strip().startswith('UEs'), f"Expected base64 PPTX output, got: {output[:20]}"
+        
+        # Check no output went to stderr
+        assert 'Warning' not in output, "Should not have warnings on stdout"

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.32.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.31.1 — pptx-compiler-cli enhancement
+- Enhanced `--json` flag to work without `--output`, outputting base64-encoded PPTX to stdout
+- Backward compatible: `--json --output` still outputs JSON with both fields
+- All 13 tests pass (12 original + 1 new CLI test)
+
+# Changelog
+
 ## 1.31.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.

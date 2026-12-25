@@ -210,3 +210,39 @@ def test_cli_json_without_output(monkeypatch, tmp_path):
         
         # Check no output went to stderr
         assert 'Warning' not in output, "Should not have warnings on stdout"
+
+def test_cli_json_with_output(monkeypatch, tmp_path):
+    """Test that --json --output outputs JSON with pptx_base64 and output fields."""
+    import json
+    import sys
+    from unittest.mock import patch
+    
+    # Create a test input file
+    input_data = {"title": "TestDeck", "slides": [{"slide_type": "title", "title": "Hello"}]}
+    input_path = tmp_path / "test_input.json"
+    input_path.write_text(json.dumps(input_data))
+    
+    # Capture stdout
+    with patch('sys.stdout', new_callable=lambda: __import__('io').StringIO()) as mock_stdout:
+        from backend.app.services.pptx_compiler import main
+        
+        # Call main with --json and --output
+        exit_code = main(['--input', str(input_path), '--json', '--output', str(tmp_path / "output.pptx")])
+        
+        # Check exit code is 0
+        assert exit_code == 0, f"Expected exit code 0, got {exit_code}"
+        
+        # Check that stdout was written to
+        output = mock_stdout.getvalue()
+        assert len(output) > 0, "Expected JSON output on stdout"
+        
+        # Check that output is valid JSON
+        data = json.loads(output)
+        assert 'pptx_base64' in data, f"Expected 'pptx_base64' key in output, got: {output}"
+        assert 'output' in data, f"Expected 'output' key in output, got: {output}"
+        assert data['output'] == str(tmp_path / "output.pptx"), f"Expected output path, got: {data['output']}"
+        
+        # Check that the base64 decodes to a valid PPTX
+        import base64
+        pptx_bytes = base64.b64decode(data['pptx_base64'])
+        assert len(pptx_bytes) > 0, "Expected non-empty PPTX bytes"

@@ -125,6 +125,9 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, json.JSONDecodeError) as e:
         sys.stderr.write(f"Failed to read input: {e}\n")
         return 1
+    if not isinstance(data, dict):
+        sys.stderr.write("Failed to read input: JSON input must be an object, not an array or other type\n")
+        return 1
 
     title = data.get("title", "Deck")
     slides = data.get("slides", [])

@@ -100,7 +100,7 @@ class PptxCompiler:
             slide_type = s.get("slide_type", "content")
             compiler = _COMPILERS.get(slide_type, _ccs)
             if compiler is _ccs and slide_type not in _COMPILERS:
-                sys.stderr.write(f"Warning: Unknown slide_type '{slide_type}'. Valid types: title, content, chart, table, kpi, comparison, process. Using content slide compiler as fallback\n")
+                sys.stderr.write(f"Warning: Unknown slide_type '{slide_type}', using content slide compiler as fallback\n")
             compiler(prs, s)
         out = io.BytesIO()
         prs.save(out)
@@ -114,7 +114,7 @@ import sys
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="PPTX Compiler CLI")
     p.add_argument("--input", required=True, help="JSON file with deck data: {\"title\": str, \"slides\": [...], \"template_path\": str?}")
-    p.add_argument("--output", default=None, help="Output PPTX file path")
+    p.add_argument("--output", required=True, help="Output PPTX file path")
     p.add_argument("--json", action="store_true", help="Output base64-encoded PPTX as JSON to stdout")
     p.add_argument("--version", action="version", version=f"%(prog)s {Path('VERSION').read_text().strip()}", help="Show version and exit")
     args = p.parse_args(argv)
@@ -138,10 +138,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.json:
-        if args.output:
-            sys.stdout.write(json.dumps({"pptx_base64": base64.b64encode(pptx_bytes).decode("ascii"), "output": args.output}) + "\n")
-        else:
-            sys.stdout.write(base64.b64encode(pptx_bytes).decode("ascii") + "\n")
+        sys.stdout.write(json.dumps({"pptx_base64": base64.b64encode(pptx_bytes).decode("ascii"), "output": args.output}) + "\n")
     else:
         try:
             with open(args.output, "wb") as f:

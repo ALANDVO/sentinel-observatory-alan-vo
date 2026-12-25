@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.34.0 — work-in-progress checkpoint
+## 1.35.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
 

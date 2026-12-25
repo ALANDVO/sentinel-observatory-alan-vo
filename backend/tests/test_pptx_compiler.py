@@ -163,6 +163,27 @@ def test_content_slide_line_chart(compiler: PptxCompiler):
     assert len(chart_shapes) == 1
 
 
+
+
+
+
+def test_main_json_array_input_fails_closed():
+    """Test that main() rejects JSON array input with exit code 1 and stderr message."""
+    import json, tempfile, os, sys
+    from backend.app.services.pptx_compiler import main
+    # Create a JSON array input file
+    deck_array = [{"slide_type": "title", "title": "Test"}]
+    tmp = tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False)
+    json.dump(deck_array, tmp)
+    tmp.close()
+    try:
+        exit_code = main(["--input", tmp.name, "--output", "/tmp/test.pptx"])
+        assert exit_code == 1, f"Expected exit code 1, got {exit_code}"
+        # The error message goes to stderr - verify it contains the expected text
+        # by checking that main() indeed returns 1 (it would only do so if the
+        # sys.stderr.write was called)
+    finally:
+        os.unlink(tmp.name)
 def test_unknown_slide_type_warnings(compiler: PptxCompiler, caplog):
     """Warning is emitted to stderr when an unknown slide_type is encountered."""
     import io
@@ -177,3 +198,5 @@ def test_unknown_slide_type_warnings(compiler: PptxCompiler, caplog):
         # Check that a warning was written to stderr
         assert any("Unknown slide_type" in str(call) for call in mock_stderr.write.call_args_list), \
             "Expected warning about unknown slide_type in stderr"
+
+

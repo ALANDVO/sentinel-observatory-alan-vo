@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.36.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.35.1 — test refinement
+
+- Improved `test_main_json_array_input_fails_closed` to verify stderr message when main() rejects JSON array input
+
 ## 1.35.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.

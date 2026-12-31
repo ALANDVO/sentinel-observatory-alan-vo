@@ -167,9 +167,10 @@ def test_content_slide_line_chart(compiler: PptxCompiler):
 
 
 
-def test_main_json_array_input_fails_closed():
+def test_main_json_array_input_fails_closed(caplog):
     """Test that main() rejects JSON array input with exit code 1 and stderr message."""
     import json, tempfile, os, sys
+    from unittest.mock import patch
     from backend.app.services.pptx_compiler import main
     # Create a JSON array input file
     deck_array = [{"slide_type": "title", "title": "Test"}]
@@ -177,11 +178,14 @@ def test_main_json_array_input_fails_closed():
     json.dump(deck_array, tmp)
     tmp.close()
     try:
-        exit_code = main(["--input", tmp.name, "--output", "/tmp/test.pptx"])
+        with patch("sys.stderr") as mock_stderr:
+            exit_code = main(["--input", tmp.name, "--output", "/tmp/test.pptx"])
         assert exit_code == 1, f"Expected exit code 1, got {exit_code}"
-        # The error message goes to stderr - verify it contains the expected text
-        # by checking that main() indeed returns 1 (it would only do so if the
-        # sys.stderr.write was called)
+        # Verify the error message was written to stderr
+        assert any(
+            "JSON input must be an object, not an array or other type" in str(call)
+            for call in mock_stderr.write.call_args_list
+        ), "Expected stderr message about JSON input type"
     finally:
         os.unlink(tmp.name)
 def test_unknown_slide_type_warnings(compiler: PptxCompiler, caplog):
